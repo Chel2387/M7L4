@@ -36,6 +36,35 @@ def test_add_new_user(setup_database, connection):
     user = cursor.fetchone()
     assert user, "Пользователь должен быть добавлен в базу данных."
 
+def test_list(connection):
+    "Тест отображения списка пользователей"
+    display_users()
+    cursor = connection.cursor()
+    cursor.execute('SELECT username, email FROM users')
+    list = cursor.fetchone()
+    assert list, "Должнен быть показан список пользователей"
+
+def test_authenticate_user(setup_database, connection):
+    authenticate_user("testuser", "password123")
+    cursor = connection.cursor()
+    cursor.execute('SELECT * FROM users WHERE username=testuser AND password=password123')
+    authenticate = cursor.fetchone()
+    assert authenticate, "Пользователь должен зарегистрироваться"
+
+def test_NOT_authenticate_user(setup_database, connection):
+    authenticate_user("testuser1111", "password123000")
+    cursor = connection.cursor()
+    cursor.execute('SELECT * FROM users WHERE username=testuser1111 AND password=password123000')
+    NOT_authenticate = cursor.fetchone()
+    assert NOT_authenticate, "Пользователь НЕ должен зарегистрироваться"
+
+def test_authenticate_user(setup_database, connection):
+    authenticate_user("testuser", "password123444")
+    cursor = connection.cursor()
+    cursor.execute('SELECT * FROM users WHERE username=testuser AND password=password123444')
+    second_authenticate = cursor.fetchone()
+    assert second_authenticate, "Пользователь НЕ должен зарегистрироваться"
+
 # Возможные варианты тестов:
 """
 Тест добавления пользователя с существующим логином.
